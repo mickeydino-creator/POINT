@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Spark — Habit & Mood Tracker</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>✨ Daily Spark</h1>
+      <p class="subtitle">Track your habits and mood, one day at a time.</p>
+    </header>
+
+    <section class="mood-section card">
+      <h2>How are you feeling today?</h2>
+      <div class="mood-picker" id="moodPicker">
+        <button class="mood-btn" data-mood="5" title="Great">😄</button>
+        <button class="mood-btn" data-mood="4" title="Good">🙂</button>
+        <button class="mood-btn" data-mood="3" title="Okay">😐</button>
+        <button class="mood-btn" data-mood="2" title="Meh">😕</button>
+        <button class="mood-btn" data-mood="1" title="Rough">😞</button>
+      </div>
+    </section>
+
+    <section class="habits-section card">
+      <h2>Today's Habits</h2>
+      <form id="habitForm" class="habit-form">
+        <input type="text" id="habitInput" placeholder="Add a habit (e.g. Drink water)" required />
+        <button type="submit">Add</button>
+      </form>
+      <ul id="habitList" class="habit-list"></ul>
+    </section>
+
+    <section class="stats-section card">
+      <h2>Your Streak</h2>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-value" id="streakValue">0</span>
+          <span class="stat-label">Day streak</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="todayPct">0%</span>
+          <span class="stat-label">Today's completion</span>
+        </div>
+      </div>
+      <div class="history" id="history"></div>
+    </section>
+
+    <footer>
+      <button id="resetBtn" class="reset-btn">Reset all data</button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,58 +1,331 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Daily Spark — Habit & Mood Tracker</title>
-<link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<title>FORMA — אתר שעובד בשבילכם</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FORMA — סטודיו בוטיק לעיצוב דפי נחיתה ואתרים לעסקים קטנים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --surface-tint:#F3F5F8;
+    --ink:#0A0A0B;
+    --muted:#5B5C60;
+    --navy:#0B1E3D;
+    --navy-bright:#15335E;
+    --line: rgba(10,10,11,0.12);
+    --glass-1: rgba(255,255,255,0.66);
+    --glass-2: rgba(255,255,255,0.34);
+    --glass-border: rgba(255,255,255,0.75);
+    --glass-ink: #0A0A0B;
+    --glass-shadow: 0 10px 40px -18px rgba(10,10,11,0.22);
+    --navy-glass-1: rgba(21,51,94,0.95);
+    --navy-glass-2: rgba(11,30,61,0.9);
+    --navy-glass-ink: #FAFBFF;
+    --navy-glass-dim: #C7D3E8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#0A0A0B; --surface-tint:#16161A; --ink:#F5F5F6; --muted:#A2A3A7;
+      --navy:#5C82BC; --navy-bright:#7396CC;
+      --line: rgba(255,255,255,0.16);
+      --glass-1: rgba(255,255,255,0.12); --glass-2: rgba(255,255,255,0.05);
+      --glass-border: rgba(255,255,255,0.2);
+      --glass-ink: #F5F5F6;
+      --glass-shadow: 0 10px 40px -16px rgba(0,0,0,0.65);
+      --navy-glass-1: rgba(74,109,166,0.55); --navy-glass-2: rgba(21,51,94,0.75);
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans Hebrew',sans-serif; font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+  h1,h2,h3{ font-family:'IBM Plex Sans Hebrew',sans-serif; font-weight:700; line-height:1.06; letter-spacing:-0.015em; text-wrap:balance; margin:0; color:inherit; }
+  p{ margin:0; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; background:none; border:none; }
+  :focus-visible{ outline:2px solid var(--navy); outline-offset:3px; }
+
+  .rail{ max-width:1120px; margin:0 auto; padding:0 32px; }
+  .mark{ display:inline-flex; width:7px; height:7px; background:var(--navy); transform:rotate(45deg); flex-shrink:0; }
+  .eyebrow{ font-size:13px; font-weight:600; letter-spacing:.06em; color:var(--muted); display:inline-flex; align-items:center; gap:10px; }
+  .muted{ color:var(--muted); }
+
+  /* ---------- liquid glass primitives ---------- */
+  /* every glass surface fixes its own text color explicitly, never inherited,
+     so contrast can't silently break on either theme */
+  .glass{
+    background: linear-gradient(160deg, var(--glass-1), var(--glass-2));
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), var(--glass-shadow);
+    position: relative;
+    color: var(--glass-ink);
+  }
+  .glass *{ color: inherit; }
+  .glass .muted, .glass p{ color: var(--muted); }
+
+  .glass-navy{
+    background: linear-gradient(160deg, var(--navy-glass-1), var(--navy-glass-2));
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px -16px rgba(11,30,61,0.55);
+    color: var(--navy-glass-ink);
+  }
+  .glass-navy *{ color: inherit; }
+  .glass-navy .eyebrow{ color: var(--navy-glass-dim); }
+
+  /* ---------- nav ---------- */
+  /* deliberately NOT using .glass here: a button nested inside a blurred
+     surface was rendering with washed-out contrast on some devices/browsers.
+     a plain solid-ish bar removes the nested-blur interaction entirely. */
+  .nav-wrap{ position:sticky; top:14px; z-index:60; display:flex; justify-content:center; padding:0 20px; }
+  .nav{
+    width:100%; max-width:1080px; display:flex; align-items:center; justify-content:space-between; padding:13px 22px; border-radius:22px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: var(--glass-shadow);
+    color: var(--ink);
+  }
+  .wordmark{ font-weight:700; font-size:19px; letter-spacing:-0.01em; }
+  .nav-links{ display:flex; gap:30px; font-size:14.5px; font-weight:500; }
+  .nav-links a{ display:inline-flex; align-items:center; gap:7px; }
+  .nav-links a .mark{ opacity:0; transition:opacity .2s ease; }
+  .nav-links a:hover .mark{ opacity:1; }
+
+  .btn{ display:inline-flex; align-items:center; gap:9px; font-weight:600; font-size:14.5px; padding:12px 22px; border-radius:16px; transition:transform .2s ease, box-shadow .2s ease, background .2s ease; }
+  .btn-nav{ padding:10px 18px; border-radius:14px; }
+  .btn-primary:hover{ transform:translateY(-1px); }
+  .btn-ghost{ border:1px solid var(--line); color:var(--ink); background:transparent; }
+  .btn-ghost:hover{ border-color: var(--navy); color: var(--navy); }
+  .btn svg{ width:14px; height:14px; }
+
+  /* solid navy CTA — used wherever a button sits nested inside another
+     blurred glass surface (e.g. the nav bar); stacking backdrop-filters on a
+     small element washes the tint out, so this one skips blur entirely and
+     guarantees a fully opaque, high-contrast fill */
+  .btn-solid-navy{ background: var(--navy); color:#FFFFFF; border:1px solid rgba(255,255,255,0.16); }
+  .btn-solid-navy:hover{ background: var(--navy-bright); }
+  .btn-solid-navy *{ color:#FFFFFF; }
+
+  /* ---------- hero (typographic, no central object) ---------- */
+  .hero{ padding:76px 0 84px; text-align:center; }
+  .hero-copy{ max-width:640px; margin:0 auto; display:flex; flex-direction:column; align-items:center; }
+  .hero-copy .kicker{ font-size:14px; font-weight:600; letter-spacing:.1em; margin-bottom:24px; display:flex; align-items:center; gap:10px; color:var(--muted); }
+  .hero-copy h1{ font-size:clamp(42px,6.4vw,72px); }
+  .hero-copy .sub{ margin-top:22px; max-width:440px; color:var(--muted); font-size:17px; }
+  .hero-actions{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; justify-content:center; }
+
+  /* ---------- section rhythm ---------- */
+  section{ padding:0; }
+  .sec-pad{ padding:104px 0; }
+  .sec-alt{ background: var(--surface-tint); }
+  .head-sm{ max-width:520px; margin-bottom:44px; }
+  .head-sm h2{ font-size:clamp(30px,3.6vw,42px); margin-top:14px; }
+  .head-sm p{ margin-top:14px; color:var(--muted); font-size:16.5px; }
+
+  /* ---------- services ---------- */
+  .service-hero{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:48px 0; display:flex; align-items:baseline; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .service-hero .tag{ font-size:13px; letter-spacing:.08em; color:var(--muted); }
+  .service-hero h3{ font-size:clamp(32px,5vw,56px); margin-top:6px; }
+  .service-hero p{ max-width:280px; color:var(--muted); font-size:15px; }
+  .service-list{ margin-top:20px; border-radius:22px; padding:8px; }
+  .service-list > div{ display:flex; align-items:center; justify-content:space-between; padding:19px 18px; border-radius:15px; }
+  .service-list > div:not(:last-child){ border-bottom:1px solid var(--line); }
+  .service-list h4{ font-weight:600; font-size:16px; }
+  .service-list svg{ width:15px; height:15px; opacity:.6; }
+
+  /* ---------- process ---------- */
+  .process-panel{ border-radius:24px; padding:8px 8px 0; }
+  .process-row{ display:grid; grid-template-columns:repeat(4,1fr); }
+  .p-step{ padding:26px 22px 26px; border-inline-start:1px solid var(--line); }
+  .p-step:first-child{ border-inline-start:none; }
+  .p-num{ font-size:15px; font-weight:700; color:var(--navy); letter-spacing:.02em; }
+  .p-step h3{ font-size:17px; font-weight:600; margin-top:12px; }
+  .p-step p{ font-size:14px; color:var(--muted); margin-top:8px; }
+
+  /* ---------- why forma ---------- */
+  .why-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:56px; align-items:start; }
+  .why-copy h2{ font-size:clamp(28px,3.6vw,40px); }
+  .why-copy p{ margin-top:20px; color:var(--muted); max-width:380px; font-size:16px; }
+  .why-list{ display:flex; flex-direction:column; }
+  .why-list > div{ padding:22px 4px; border-top:1px solid var(--line); display:flex; align-items:baseline; gap:20px; }
+  .why-list > div:last-child{ border-bottom:1px solid var(--line); }
+  .why-list .idx{ font-size:13px; color:var(--muted); width:28px; flex-shrink:0; }
+  .why-list h4{ font-size:17px; font-weight:600; }
+  .why-list p{ margin-top:6px; color:var(--muted); font-size:14.5px; max-width:400px; }
+
+  /* ---------- final cta ---------- */
+  .cta-wrap{ padding:96px 0 128px; }
+  .cta-panel{ border-radius:32px; padding:76px 52px; text-align:center; display:flex; flex-direction:column; align-items:center; }
+  .cta-panel .eyebrow{ justify-content:center; }
+  .cta-panel h2{ font-size:clamp(30px,4.6vw,50px); max-width:660px; margin-top:14px; }
+  .cta-panel .btn-primary{ margin-top:32px; background:#FFFFFF; color:#0A0A0B; border:1px solid rgba(255,255,255,0.85); }
+  .cta-panel .btn-primary:hover{ background:#F2F5FA; }
+  .cta-panel .btn-primary *{ color:#0A0A0B; }
+
+  /* ---------- footer ---------- */
+  footer{ border-top:1px solid var(--line); padding:48px 0 30px; }
+  .foot-row{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:26px; }
+  .foot-brand .wordmark{ margin-bottom:10px; }
+  .foot-brand p{ color:var(--muted); font-size:14px; }
+  .foot-links{ display:flex; gap:24px; font-size:14.5px; align-items:center; flex-wrap:wrap; }
+  .foot-bottom{ margin-top:36px; padding-top:20px; border-top:1px solid var(--line); display:flex; justify-content:space-between; font-size:13px; color:var(--muted); flex-wrap:wrap; gap:10px; }
+
+  /* ---------- reveal ---------- */
+  .reveal{ opacity:0; transform:translateY(12px); transition:opacity .5s ease, transform .5s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+  @media (max-width:980px){
+    .nav-links{ display:none; }
+    .why-grid{ grid-template-columns:1fr; gap:32px; }
+    .process-row{ grid-template-columns:repeat(2,1fr); }
+    .p-step:nth-child(3){ border-inline-start:none; }
+  }
+  @media (max-width:600px){
+    .rail{ padding:0 20px; }
+    .sec-pad{ padding:72px 0; }
+    .hero{ padding:56px 0 64px; }
+    .cta-panel{ padding:48px 24px; border-radius:24px; }
+    .process-row{ grid-template-columns:1fr; }
+    .process-row .p-step{ border-inline-start:none; border-top:1px solid var(--line); }
+    .process-row .p-step:first-child{ border-top:none; }
+    .nav-wrap{ top:10px; }
+  }
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>✨ Daily Spark</h1>
-      <p class="subtitle">Track your habits and mood, one day at a time.</p>
-    </header>
 
-    <section class="mood-section card">
-      <h2>How are you feeling today?</h2>
-      <div class="mood-picker" id="moodPicker">
-        <button class="mood-btn" data-mood="5" title="Great">😄</button>
-        <button class="mood-btn" data-mood="4" title="Good">🙂</button>
-        <button class="mood-btn" data-mood="3" title="Okay">😐</button>
-        <button class="mood-btn" data-mood="2" title="Meh">😕</button>
-        <button class="mood-btn" data-mood="1" title="Rough">😞</button>
-      </div>
-    </section>
-
-    <section class="habits-section card">
-      <h2>Today's Habits</h2>
-      <form id="habitForm" class="habit-form">
-        <input type="text" id="habitInput" placeholder="Add a habit (e.g. Drink water)" required />
-        <button type="submit">Add</button>
-      </form>
-      <ul id="habitList" class="habit-list"></ul>
-    </section>
-
-    <section class="stats-section card">
-      <h2>Your Streak</h2>
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-value" id="streakValue">0</span>
-          <span class="stat-label">Day streak</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value" id="todayPct">0%</span>
-          <span class="stat-label">Today's completion</span>
-        </div>
-      </div>
-      <div class="history" id="history"></div>
-    </section>
-
-    <footer>
-      <button id="resetBtn" class="reset-btn">Reset all data</button>
-    </footer>
+<div class="nav-wrap">
+  <div class="nav">
+    <div class="wordmark">FORMA</div>
+    <div class="nav-links">
+      <a href="#services"><span class="mark"></span>שירותים</a>
+      <a href="#why"><span class="mark"></span>למה FORMA</a>
+      <a href="#process"><span class="mark"></span>תהליך</a>
+    </div>
+    <a class="btn btn-nav btn-solid-navy" href="#cta">דברו איתנו</a>
   </div>
+</div>
 
-  <script src="app.js"></script>
+<header class="hero">
+  <div class="rail hero-copy">
+    <div class="kicker"><span class="mark"></span>FORMA · סטודיו לעיצוב אתרים</div>
+    <h1>אתר שעובד<br>בשבילכם.</h1>
+    <p class="sub">דפי נחיתה ואתרים מודרניים לעסקים שרוצים להיראות כמו עסק רציני.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary glass-navy" href="#cta">בואו נבנה את האתר שלכם</a>
+      <a class="btn btn-ghost" href="#why">דברו איתנו</a>
+    </div>
+  </div>
+</header>
+
+<section id="services">
+  <div class="rail sec-pad">
+    <div class="head-sm reveal">
+      <span class="eyebrow"><span class="mark"></span>שירותים</span>
+      <h2>מה אנחנו בונים.</h2>
+    </div>
+    <div class="service-hero reveal">
+      <div><span class="tag">התמחות מרכזית</span><h3>דפי נחיתה</h3></div>
+      <p>דף אחד, ממוקד, שנבנה כדי להמיר מבקרים ללקוחות.</p>
+    </div>
+    <div class="service-list glass reveal">
+      <div><h4>אתרי תדמית</h4><svg viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><h4>אתרים מותאמים אישית</h4><svg viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><h4>שדרוג אתרים קיימים</h4><svg viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section id="why" class="sec-alt">
+  <div class="rail sec-pad why-grid">
+    <div class="why-copy reveal">
+      <span class="eyebrow"><span class="mark"></span>למה FORMA</span>
+      <h2>מה שבאמת עושה הבדל.</h2>
+      <p>לא סתם עוד ספק. תשומת לב לפרטים שקובעת אם האתר עובד או רק נראה טוב.</p>
+    </div>
+    <div class="why-list reveal">
+      <div><span class="idx">01</span><div><h4>עיצוב</h4><p>שפה ויזואלית אחידה שמשדרת רצינות.</p></div></div>
+      <div><span class="idx">02</span><div><h4>בהירות</h4><p>מסר אחד ברור, בלי עומס מיותר.</p></div></div>
+      <div><span class="idx">03</span><div><h4>ביצועים</h4><p>אתר מהיר שנטען בלי עיכובים.</p></div></div>
+      <div><span class="idx">04</span><div><h4>תשומת לב לפרטים</h4><p>כל רווח וכל כפתור נבדקים בקפידה.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="rail sec-pad">
+    <div class="head-sm reveal">
+      <span class="eyebrow"><span class="mark"></span>התהליך</span>
+      <h2>ארבעה שלבים, בלי סיבוכים.</h2>
+    </div>
+    <div class="process-panel glass reveal">
+      <div class="process-row">
+        <div class="p-step"><div class="p-num">01</div><h3>מבינים את העסק</h3><p>מי אתם, ומי הלקוחות שלכם.</p></div>
+        <div class="p-step"><div class="p-num">02</div><h3>מחדדים את המסר</h3><p>מה בדיוק האתר צריך להגיד.</p></div>
+        <div class="p-step"><div class="p-num">03</div><h3>מעצבים ובונים</h3><p>עיצוב ובנייה בליווי צמוד.</p></div>
+        <div class="p-step"><div class="p-num">04</div><h3>עולים לאוויר</h3><p>מפרסמים ומעבירים לכם את המושכות.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta" class="cta-wrap">
+  <div class="rail">
+    <div class="cta-panel glass-navy reveal">
+      <span class="eyebrow">בואו נתחיל</span>
+      <h2>העסק שלכם כבר קיים.<br>עכשיו הגיע הזמן שיראה ככה גם באינטרנט.</h2>
+      <a class="btn btn-primary" href="#">בואו נתחיל</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="rail">
+    <div class="foot-row">
+      <div class="foot-brand">
+        <div class="wordmark">FORMA</div>
+        <p>אתר שעובד בשבילכם.</p>
+      </div>
+      <div class="foot-links">
+        <a href="#services">שירותים</a>
+        <a href="#why">למה FORMA</a>
+        <a href="#process">תהליך</a>
+        <a class="btn btn-ghost" href="#cta">דברו איתנו</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 FORMA</span>
+      <span>Tel Aviv, Israel</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = document.querySelectorAll('.reveal');
+  if(reduce){ items.forEach(function(el){ el.classList.add('in'); }); }
+  else{
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold:.14, rootMargin:'0px 0px -60px 0px' });
+    items.forEach(function(el){ io.observe(el); });
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var target = document.getElementById(a.getAttribute('href').slice(1));
+      if(target){ e.preventDefault(); target.scrollIntoView({ behavior: reduce?'auto':'smooth', block:'start' }); }
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-# Daily Spark ✨
+# FORMA
 
-A tiny, dependency-free habit and mood tracker. Log your daily mood, check off habits, and watch your streak grow — all stored locally in your browser.
+A single-page landing site for FORMA, a boutique web design studio. Static HTML/CSS/JS, no build step, no dependencies.
 
 ## Run it
 
@@ -12,10 +12,8 @@ python3 -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## Features
+## Notes
 
-- Daily mood check-in (5-point scale)
-- Add/remove/check off custom habits
-- Streak counter (consecutive days with 100% habit completion)
-- 7-day completion history strip
-- Data persists locally via `localStorage` — no backend required
+- RTL Hebrew layout, `IBM Plex Sans Hebrew` from Google Fonts.
+- Palette restricted to white / black / deep navy, with a restrained Liquid Glass treatment on the nav, services list, process panel, and final CTA.
+- Respects `prefers-color-scheme` and `prefers-reduced-motion`.
